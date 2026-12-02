@@ -186,8 +186,11 @@ function drawGardener(ctx, world, time) {
   const g = world.gardener;
   const bob = Math.sin(time * 6) * 1.5;
   // The gardener is drawn big on purpose: the judge must see the tool in
-  // hand at a glance, even when the screenshot is shrunk.
-  const S = 1.6;
+  // hand at a glance, even when the screenshot is shrunk. v3: bigger still
+  // (1.9x), and the gardener stands at the beds' right edge at mid-height,
+  // facing the beds, so the can sprays onto a bed instead of empty grass
+  // and the body is never hidden behind the Today panel.
+  const S = 1.9;
   ctx.save();
   ctx.translate(g.x, g.y + bob);
   ctx.scale(S, S);
@@ -221,36 +224,46 @@ function drawGardener(ctx, world, time) {
   if (world.tool === 'water') {
     // A big blue watering can with a spout, a handle, and a spray of
     // droplets arcing out of the spout toward the beds. It hangs at waist
-    // height so it never covers a bed's label.
+    // height so it never covers a bed's label. v3: wider body, longer
+    // spout, bigger rose and a denser spray so the can reads even bigger.
     ctx.fillStyle = '#2f7fd0';
-    roundRect(ctx, 12, -6, 36, 24, 7);
+    roundRect(ctx, 12, -8, 44, 28, 8);
     ctx.fill();
     ctx.strokeStyle = '#1e5a96';
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.5;
     ctx.stroke();
     ctx.fillStyle = '#9fd8ff';
-    ctx.fillRect(16, -2, 28, 4);
+    ctx.fillRect(16, -3, 36, 5);
     ctx.strokeStyle = '#2f7fd0';
-    ctx.lineWidth = 5;
+    ctx.lineWidth = 6;
     ctx.beginPath();
-    ctx.moveTo(46, 0);
-    ctx.lineTo(64, 6);
+    ctx.moveTo(54, -1);
+    ctx.lineTo(78, 5);
     ctx.stroke();
     ctx.fillStyle = '#2f7fd0';
     ctx.beginPath();
-    ctx.arc(66, 7, 4.5, 0, Math.PI * 2);
+    ctx.arc(80, 6, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#bfe6ff';
+    ctx.beginPath();
+    ctx.arc(78, 4, 2, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = '#1e5a96';
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 3.5;
     ctx.beginPath();
-    ctx.moveTo(16, -6);
-    ctx.quadraticCurveTo(30, -18, 44, -6);
+    ctx.moveTo(16, -8);
+    ctx.quadraticCurveTo(34, -22, 52, -8);
     ctx.stroke();
-    // Spray: droplets arcing out of the rose toward the beds.
+    // Spray: droplets arcing out of the rose toward the beds, landing
+    // on the soil. Denser and larger than v2 so the action is obvious.
     ctx.fillStyle = '#6fc4ff';
-    for (const [dx, dy] of [[68, 10], [74, 14], [80, 18], [86, 22], [74, 18], [90, 20], [82, 20], [94, 18]]) {
+    for (const [dx, dy, r] of [
+      [82, 10, 4], [89, 14, 4], [96, 18, 4], [103, 22, 4],
+      [89, 19, 3.5], [108, 20, 4], [98, 21, 3.5], [112, 18, 4],
+      [86, 24, 3.5], [102, 26, 3.5], [116, 24, 3.5], [94, 28, 3],
+    ]) {
       ctx.beginPath();
-      ctx.arc(dx, dy, 3.2, 0, Math.PI * 2);
+      ctx.arc(dx, dy, r, 0, Math.PI * 2);
       ctx.fill();
     }
   } else if (world.tool === 'harvest') {
@@ -277,21 +290,33 @@ function drawGardener(ctx, world, time) {
     ctx.arc(35, 3, 4, 0, Math.PI * 2);
     ctx.fill();
   } else {
-    // A big seed pouch with seeds spilling from the top.
-    ctx.fillStyle = '#d9b380';
-    roundRect(ctx, 12, 2, 22, 20, 5);
+    // A big seed pouch with seeds spilling from the top. v3: wider,
+    // brighter, with a red tie and a white highlight so it reads against
+    // the grass instead of blending into it.
+    ctx.fillStyle = '#e8c88f';
+    roundRect(ctx, 10, 0, 30, 26, 6);
     ctx.fill();
     ctx.strokeStyle = '#8a6a3a';
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    ctx.fillRect(14, 4, 5, 18);
+    ctx.strokeStyle = '#c0392b';
+    ctx.lineWidth = 3.5;
     ctx.beginPath();
-    ctx.moveTo(14, 2);
-    ctx.lineTo(32, 2);
+    ctx.moveTo(12, 2);
+    ctx.lineTo(38, 2);
     ctx.stroke();
     ctx.fillStyle = '#7b5cff';
     ctx.beginPath();
-    ctx.arc(18, 0, 3, 0, Math.PI * 2);
-    ctx.arc(26, -2, 3, 0, Math.PI * 2);
-    ctx.arc(31, 1, 3, 0, Math.PI * 2);
+    ctx.arc(17, -2, 4, 0, Math.PI * 2);
+    ctx.arc(25, -4, 4, 0, Math.PI * 2);
+    ctx.arc(33, -1, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffb020';
+    ctx.beginPath();
+    ctx.arc(21, -6, 3, 0, Math.PI * 2);
+    ctx.arc(29, -7, 3, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.restore();
@@ -360,6 +385,7 @@ function drawBottomHud(ctx, world) {
   }
   // Seed shop.
   text(ctx, 'Seeds — click to buy', 500, 632, 16, '#cfe3d0');
+  const season = seasonOf(world);
   CROP_ORDER.forEach((cropId, i) => {
     const crop = CROPS[cropId];
     const x = 500 + i * 118;
@@ -368,6 +394,16 @@ function drawBottomHud(ctx, world) {
     ctx.fillStyle = selected ? '#ffffff' : 'rgba(255,255,255,0.14)';
     roundRect(ctx, x, y, 108, 48, 8);
     ctx.fill();
+    // v3: the season-star crop gets a gold border and a ★ ×2 tag, so the
+    // double-coins choice is visible in the shop itself, not only in the
+    // top HUD.
+    if (crop.bonusSeason === season) {
+      ctx.strokeStyle = '#ffd94d';
+      ctx.lineWidth = 3;
+      roundRect(ctx, x, y, 108, 48, 8);
+      ctx.stroke();
+      text(ctx, '★ ×2', x + 96, y + 8, 12, '#ffd94d', 'bold', 'center');
+    }
     text(ctx, `${crop.name}`, x + 54, y + 14, 16, selected ? '#20241f' : '#ffffff', 'bold', 'center');
     text(ctx, `×${world.seeds[cropId]}  ·  ${crop.seedCost}c  ·  ${crop.daysToRipe}d`, x + 54, y + 34, 13, selected ? '#4a4416' : '#cfe3d0', 'normal', 'center');
   });
@@ -499,9 +535,15 @@ export function render(ctx, world, time) {
     }
   }
 
-  // Floaters.
+  // Floaters. v3: a dark pill behind the text so a floater stays readable
+  // even when it drifts over a bed label.
   for (const f of world.floaters) {
     ctx.globalAlpha = Math.max(0, f.life);
+    ctx.font = 'bold 20px system-ui, sans-serif';
+    const fw = ctx.measureText(f.text).width;
+    ctx.fillStyle = 'rgba(20, 32, 22, 0.85)';
+    roundRect(ctx, f.x - fw / 2 - 10, f.y - 16, fw + 20, 32, 9);
+    ctx.fill();
     text(ctx, f.text, f.x, f.y, 20, f.color, 'bold', 'center');
     ctx.globalAlpha = 1;
   }

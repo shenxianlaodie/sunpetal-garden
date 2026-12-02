@@ -24,13 +24,16 @@ function stageGrowth(cropId, stage) {
 export function applyShot(world, name) {
   world.started = true;
   world.paused = false;
-  // In every shot the gardener stands at the beds' right edge, facing the
-  // beds, so the big tool in hand (and the water spray) reads at a glance.
+  // In every shot the gardener stands at the beds' right edge at
+  // mid-height, facing the beds, so the big tool in hand (and the water
+  // spray) lands on a bed at a glance — v3 moves the gardener up from the
+  // bottom corner, where the Today panel hid half the body and the can
+  // sprayed empty grass.
   const poseGardener = () => {
     world.gardener.x = 800;
-    world.gardener.y = 530;
+    world.gardener.y = 330;
     world.gardener.tx = 800;
-    world.gardener.ty = 530;
+    world.gardener.ty = 330;
     world.gardener.facing = -1;
   };
   if (name === 'cover') {
@@ -50,11 +53,15 @@ export function applyShot(world, name) {
     world.selectedSeed = 'moonmelon';
     const layout = [
       ['sunpetal', 3], ['dewberry', 2], ['moonmelon', 1], ['snowroot', 0],
-      ['moonmelon', 3], ['sunpetal', 2], ['snowroot', 1], ['dewberry', 3],
-      ['dewberry', 1], ['moonmelon', 2], ['sunpetal', 0], ['snowroot', 2],
+      ['moonmelon', 3], ['sunpetal', 2], ['snowroot', 1], ['dewberry', 2],
+      ['dewberry', 3], ['moonmelon', 2], ['sunpetal', 0], ['snowroot', 3],
     ];
+    // v3: four ripe beds, every stage present, and three thirsty (dry)
+    // beds among the wet ones so the water mechanic reads at a glance.
+    // Index 7 is the bed the gardener sprays: a growing Dewberry.
+    const moisture = [2, 1, 0, 2, 1, 2, 0, 2, 2, 0, 1, 2];
     layout.forEach(([cropId, stage], i) => {
-      setPlot(world, i, cropId, stageGrowth(cropId, stage), i % 3 === 0 ? 2 : i % 3 === 1 ? 1 : 2);
+      setPlot(world, i, cropId, stageGrowth(cropId, stage), moisture[i]);
     });
     poseGardener();
     world.message = 'Summer Day 3 — Sunpetal pays double! Wet soil carries to tomorrow.';
@@ -75,14 +82,14 @@ export function applyShot(world, name) {
     world.selectedSeed = 'dewberry';
     const layout = [
       ['dewberry', 1], ['sunpetal', 0], ['sunpetal', 1], ['moonmelon', 0],
-      ['dewberry', 0], ['sunpetal', 2], ['moonmelon', 1], ['snowroot', 0],
+      ['dewberry', 0], ['sunpetal', 2], ['moonmelon', 1], ['dewberry', 1],
       ['sunpetal', 1], ['dewberry', 2], ['moonmelon', 0], ['dewberry', 1],
     ];
     layout.forEach(([cropId, stage], i) => {
-      // The bed the gardener is spraying (bottom-right, index 11) is soaked.
-      setPlot(world, i, cropId, stageGrowth(cropId, stage), i === 11 ? 2 : i % 2);
+      // The bed the gardener is spraying (middle-right, index 7) is soaked.
+      setPlot(world, i, cropId, stageGrowth(cropId, stage), i === 7 ? 2 : i % 2);
     });
-    const plot = world.plots[11];
+    const plot = world.plots[7];
     // The gardener stands at the beds' right edge, spraying this bed.
     poseGardener();
     floater(world, plot.x + plot.w / 2, plot.y - 2, '💧 +wet', '#4db2ff');
