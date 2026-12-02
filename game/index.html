@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Sunpetal Garden</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #1d2b1e; }
+  body { display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+  #wrap { position: relative; line-height: 0; }
+  canvas { width: 1280px; height: 720px; display: block; background: #7cc47f; }
+  #status { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="1280" height="720" aria-label="Sunpetal Garden: a top-down gardening game. Plant seeds, water the soil, harvest ripe crops."></canvas>
+  <p id="status" aria-live="polite"></p>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
