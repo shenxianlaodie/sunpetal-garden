@@ -41,10 +41,11 @@ to buy more seeds.
 
 Four real renders of the game's own code, taken with Playwright Chromium:
 
-- `1-cover.jpg` — Summer Day 3: beds at every growth stage, watering can in
-  hand, seed and harvest inventories, season calendar
-- `2-water.jpg` — watering a Dewberry sprout in Spring
-- `3-harvest.jpg` — ripe Autumn beds, harvest basket, season bonus coins
+- `1-cover.jpg` — Summer Day 3: beds at every growth stage, the gardener
+  beside the beds with a big watering can spraying, seed and harvest
+  inventories, season calendar, season star and crop schedules
+- `2-water.jpg` — watering a Dewberry sprout in Spring, can in hand
+- `3-harvest.jpg` — ripe Autumn beds, harvest basket in hand, season bonus coins
 - `4-season.jpg` — Winter snow, dormant beds, a new season on the calendar
 
 ## Layout

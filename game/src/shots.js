@@ -24,6 +24,15 @@ function stageGrowth(cropId, stage) {
 export function applyShot(world, name) {
   world.started = true;
   world.paused = false;
+  // In every shot the gardener stands at the beds' right edge, facing the
+  // beds, so the big tool in hand (and the water spray) reads at a glance.
+  const poseGardener = () => {
+    world.gardener.x = 800;
+    world.gardener.y = 530;
+    world.gardener.tx = 800;
+    world.gardener.ty = 530;
+    world.gardener.facing = -1;
+  };
   if (name === 'cover') {
     // The cover: EVERYTHING in one frame. Summer Day 3, beds at every stage,
     // watering can in hand, full seed and harvest inventories, season calendar.
@@ -47,11 +56,8 @@ export function applyShot(world, name) {
     layout.forEach(([cropId, stage], i) => {
       setPlot(world, i, cropId, stageGrowth(cropId, stage), i % 3 === 0 ? 2 : i % 3 === 1 ? 1 : 2);
     });
-    world.gardener.x = 440;
-    world.gardener.y = 560;
-    world.gardener.tx = 440;
-    world.gardener.ty = 560;
-    world.message = 'Summer Day 3 — Sunpetal pays double coins this season!';
+    poseGardener();
+    world.message = 'Summer Day 3 — Sunpetal pays double! Wet soil carries to tomorrow.';
     toast(world, '🌻 Beds at every stage — water the thirsty ones!');
   } else if (name === 'water') {
     // Watering in action: a sprout gets soaked, droplets on the can.
@@ -70,17 +76,15 @@ export function applyShot(world, name) {
     const layout = [
       ['dewberry', 1], ['sunpetal', 0], ['sunpetal', 1], ['moonmelon', 0],
       ['dewberry', 0], ['sunpetal', 2], ['moonmelon', 1], ['snowroot', 0],
-      ['sunpetal', 1], ['dewberry', 2], ['moonmelon', 0], ['snowroot', 1],
+      ['sunpetal', 1], ['dewberry', 2], ['moonmelon', 0], ['dewberry', 1],
     ];
     layout.forEach(([cropId, stage], i) => {
-      setPlot(world, i, cropId, stageGrowth(cropId, stage), i === 0 ? 2 : i % 2);
+      // The bed the gardener is spraying (bottom-right, index 11) is soaked.
+      setPlot(world, i, cropId, stageGrowth(cropId, stage), i === 11 ? 2 : i % 2);
     });
-    const plot = world.plots[0];
-    // Stand on the path below the beds so no crop name is covered.
-    world.gardener.x = 440;
-    world.gardener.y = 560;
-    world.gardener.tx = 440;
-    world.gardener.ty = 560;
+    const plot = world.plots[11];
+    // The gardener stands at the beds' right edge, spraying this bed.
+    poseGardener();
     floater(world, plot.x + plot.w / 2, plot.y - 2, '💧 +wet', '#4db2ff');
     world.message = 'Watering Dewberry — wet soil grows crops at the end of the day.';
   } else if (name === 'harvest') {
@@ -105,12 +109,10 @@ export function applyShot(world, name) {
     layout.forEach(([cropId, stage], i) => {
       setPlot(world, i, cropId, stageGrowth(cropId, stage), i % 2 === 0 ? 1 : 2);
     });
-    const plot = world.plots[0];
-    // Stand on the path below the beds so no crop name is covered.
-    world.gardener.x = 440;
-    world.gardener.y = 560;
-    world.gardener.tx = 440;
-    world.gardener.ty = 560;
+    const plot = world.plots[11];
+    // The gardener stands at the beds' right edge, basket in hand, next
+    // to the ripe bed the coins pop from.
+    poseGardener();
     floater(world, plot.x + plot.w / 2, plot.y - 2, '+32 coins ★ season bonus!', '#ffc93c');
     world.message = 'Harvested Moonmelon for 32 coins — season bonus!';
     toast(world, '🧺 Four beds ripe — harvest before the season turns!');
@@ -136,10 +138,7 @@ export function applyShot(world, name) {
     layout.forEach(([cropId, stage], i) => {
       setPlot(world, i, cropId, stageGrowth(cropId, stage), 1);
     });
-    world.gardener.x = 440;
-    world.gardener.y = 560;
-    world.gardener.tx = 440;
-    world.gardener.ty = 560;
+    poseGardener();
     world.message = 'Winter Day 2 — growth is slow in the cold. Keep the soil wet!';
     toast(world, '❄ Winter: crops grow at half speed. Plan for spring!');
   }
